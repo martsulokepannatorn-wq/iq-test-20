@@ -1,0 +1,643 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🌈 IQ Test Premium Cute - เลื่อนจอได้ มีเพลงละมุน ✨</title>
+    <style>
+        :root {
+            --primary: #ff6b81;
+            --primary-hover: #ff4757;
+            --bg-select: #fff0f2;
+            --success: #1dd1a1;
+            --text-dark: #2f3542;
+            --text-light: #57606f;
+        }
+
+        * {
+            box-sizing: border-box;
+            font-family: 'Kanit', 'Segoe UI', sans-serif;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            background: linear-gradient(135deg, #fff1f3 0%, #eef5ff 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            overflow-y: auto; 
+            overflow-x: hidden;
+            position: relative;
+            padding: 40px 10px;
+        }
+
+        /* --- ข้อความเครดิตผู้พัฒนา ตรึงไว้ขวาล่างไม่ขยับตามการเลื่อนจอ --- */
+        .credit-tag {
+            position: fixed;
+            bottom: 15px;
+            right: 15px;
+            font-size: 1rem;
+            font-weight: bold;
+            background: linear-gradient(45deg, #ff4757, #ff9f43, #1dd1a1, #54a0ff, #9b59b6);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-size: 400% 400%;
+            animation: gradientShift 8s ease infinite;
+            z-index: 100;
+            text-shadow: 1px 1px 2px rgba(255,255,255,0.8);
+            pointer-events: none;
+        }
+
+        @keyframes gradientShift {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        /* --- วอลเปเปอร์อิโมจิขยับได้แบบสมูท --- */
+        .emoji-bg {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            z-index: 1;
+            pointer-events: none;
+        }
+
+        .emoji-item {
+            position: absolute;
+            font-size: 2.5rem;
+            animation: floatSmooth 14s linear infinite;
+            filter: drop-shadow(0 5px 10px rgba(0,0,0,0.05));
+            will-change: transform, opacity;
+        }
+
+        @keyframes floatSmooth {
+            0% { transform: translateY(105vh) rotate(0deg) scale(0.8); opacity: 0; }
+            15% { opacity: 0.6; }
+            85% { opacity: 0.6; }
+            100% { transform: translateY(-10vh) rotate(360deg) scale(1.1); opacity: 0; }
+        }
+
+        /* --- แผงควบคุมเสียงมุมขวาบน --- */
+        .controls-panel {
+            position: fixed;
+            top: 15px;
+            right: 15px;
+            display: flex;
+            gap: 10px;
+            z-index: 100;
+        }
+        .control-btn {
+            background: white;
+            border: 2px solid #ffccd5;
+            padding: 8px 14px;
+            border-radius: 50px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.08);
+            cursor: pointer;
+            font-size: 0.9rem;
+            font-weight: bold;
+            color: var(--text-light);
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            transition: all 0.2s;
+        }
+        .control-btn:hover { transform: scale(1.05); border-color: var(--primary); }
+
+        /* --- ตัวการ์ดแบบกระจกพาสเทล เลื่อนขยายตามเนื้อหาได้ --- */
+        .quiz-container {
+            background: rgba(255, 255, 255, 0.9);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border-radius: 32px;
+            padding: 30px;
+            width: 100%;
+            max-width: 620px;
+            box-shadow: 0 20px 50px rgba(255, 107, 129, 0.1);
+            z-index: 10;
+            border: 4px solid rgba(255, 255, 255, 0.7);
+            text-align: center;
+            height: auto;
+        }
+
+        /* --- หน้าจอแรกสำหรับกรอกข้อมูล --- */
+        .welcome-view {
+            display: block;
+        }
+        .welcome-title {
+            font-size: 1.8rem;
+            color: var(--text-dark);
+            font-weight: 700;
+            margin-bottom: 10px;
+        }
+        .welcome-subtitle {
+            font-size: 1rem;
+            color: var(--text-light);
+            margin-bottom: 25px;
+        }
+        .input-group {
+            text-align: left;
+            margin-bottom: 20px;
+        }
+        .input-group label {
+            display: block;
+            font-size: 0.95rem;
+            font-weight: 600;
+            color: var(--text-dark);
+            margin-bottom: 8px;
+        }
+        .input-field {
+            width: 100%;
+            padding: 14px 20px;
+            font-size: 1.05rem;
+            border: 2.5px solid #e2e8f0;
+            border-radius: 16px;
+            outline: none;
+            transition: all 0.2s;
+            color: var(--text-dark);
+        }
+        .input-field:focus {
+            border-color: #ffb8c3;
+            background-color: #fffbfe;
+            box-shadow: 0 0 10px rgba(255, 107, 129, 0.15);
+        }
+        .warning-box {
+            background-color: #fff5f5;
+            border: 1.5px solid #feb2b2;
+            border-radius: 16px;
+            padding: 15px;
+            color: #c53030;
+            font-size: 0.95rem;
+            line-height: 1.5;
+            margin-bottom: 25px;
+            text-align: left;
+            display: flex;
+            align-items: flex-start;
+            gap: 10px;
+        }
+
+        /* --- หน้าจอโหมดทำข้อสอบ --- */
+        .quiz-view {
+            display: none;
+        }
+
+        /* Progress Bar */
+        .progress-container {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 15px;
+            margin-bottom: 25px;
+        }
+        .progress-bar {
+            flex-grow: 1;
+            height: 14px;
+            background-color: #e9eef7;
+            border-radius: 50px;
+            overflow: hidden;
+        }
+        .progress-fill {
+            height: 100%;
+            width: 0%;
+            background: linear-gradient(90deg, #ff6b81, #ff9f43);
+            border-radius: 50px;
+            transition: width 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+        .progress-text {
+            font-size: 0.95rem;
+            font-weight: bold;
+            color: var(--primary);
+            min-width: 75px;
+            text-align: right;
+        }
+
+        /* คำถาม */
+        .question-text {
+            font-size: 1.4rem;
+            color: var(--text-dark);
+            font-weight: 600;
+            line-height: 1.6;
+            margin-bottom: 25px;
+            white-space: pre-line;
+        }
+
+        /* ปุ่มตัวเลือก */
+        .options-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 14px;
+            margin-bottom: 30px;
+        }
+
+        .option-card {
+            background: white;
+            border: 2.5px solid #e2e8f0;
+            padding: 16px 22px;
+            border-radius: 18px;
+            font-size: 1.1rem;
+            color: var(--text-light);
+            cursor: pointer;
+            transition: all 0.2s;
+            text-align: left;
+            display: flex;
+            align-items: center;
+            position: relative;
+            font-weight: 500;
+        }
+        .option-card:hover {
+            transform: translateY(-2px);
+            border-color: #ffb8c3;
+            background-color: #fffbfe;
+        }
+
+        .option-card.selected {
+            border-color: var(--primary);
+            background-color: var(--bg-select);
+            color: var(--primary);
+            font-weight: bold;
+            transform: scale(1.02) translateY(-2px);
+            box-shadow: 0 8px 20px rgba(255, 71, 87, 0.25);
+        }
+        .option-card.selected::after {
+            content: '💖';
+            position: absolute;
+            right: 20px;
+            font-size: 1.1rem;
+        }
+
+        /* --- ปุ่มแอคชันหลัก --- */
+        .btn-block {
+            width: 100%;
+            padding: 16px;
+            border: none;
+            border-radius: 50px;
+            font-size: 1.25rem;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+        .btn-confirm {
+            background: linear-gradient(135deg, #10ac84, var(--success));
+            color: white;
+            box-shadow: 0 6px 20px rgba(29, 209, 161, 0.35);
+        }
+        .btn-confirm:hover:not(:disabled) {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(29, 209, 161, 0.5);
+        }
+        .btn-confirm:disabled {
+            background: #cbd5e1;
+            color: #94a3b8;
+            cursor: not-allowed;
+            box-shadow: none;
+        }
+
+        /* --- หน้าจอสรุปผลลัพธ์ --- */
+        .result-view { display: none; }
+        .score-huge {
+            font-size: 4rem;
+            font-weight: 800;
+            background: linear-gradient(135deg, #ff4757, #ff6b81);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin: 15px 0;
+        }
+        .badge-iq {
+            background: linear-gradient(135deg, #3742fa, #54a0ff);
+            color: white;
+            padding: 12px 25px;
+            border-radius: 50px;
+            font-size: 1.1rem;
+            font-weight: bold;
+            display: inline-block;
+            margin-bottom: 20px;
+            max-width: 100%;
+            word-wrap: break-word;
+            line-height: 1.4;
+        }
+        .desc-text {
+            color: var(--text-light);
+            font-size: 1.1rem;
+            line-height: 1.6;
+            margin-bottom: 25px;
+        }
+
+        /* ตรวจสอบคำตอบย้อนหลัง */
+        .review-section {
+            text-align: left;
+            background: #f8fafc;
+            padding: 20px;
+            border-radius: 20px;
+            margin-top: 25px;
+            border: 1px solid #e2e8f0;
+        }
+        .review-item {
+            font-size: 0.95rem;
+            padding: 10px 0;
+            border-bottom: 1px dashed #e2e8f0;
+            color: var(--text-light);
+        }
+        .review-item:last-child { border-bottom: none; }
+    </style>
+    <link href="https://fonts.googleapis.com/css2?family=Kanit:wght@400;500;600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+
+    <div class="credit-tag">made by ปัณณธร(เอื้อ)</div>
+
+    <div class="controls-panel">
+        <button class="control-btn" id="musicBtn">🎵 เปิดเพลง: ปิด</button>
+        <button class="control-btn" id="soundBtn">🔊 เสียงกด: เปิด</button>
+    </div>
+
+    <div class="emoji-bg" id="emojiBg"></div>
+
+    <div class="quiz-container">
+        
+        <div id="welcome-view" class="welcome-view">
+            <h1 class="welcome-title">🌈 IQ Test Challenge ✨</h1>
+            <p class="welcome-subtitle">แบบทดสอบวัดระดับไอคิวจำลอง (ระดับปานกลาง มีโจทย์หลอก)</p>
+            
+            <div class="input-group">
+                <label for="nickname">ชื่อเล่นของคุณ 🐣</label>
+                <input type="text" id="nickname" class="input-field" placeholder="กรอกชื่อเล่นเพื่อบันทึกผลคะแนน" oninput="validateWelcomeForm()">
+            </div>
+            
+            <div class="input-group">
+                <label for="age">อายุ (ปี) 🍰</label>
+                <input type="number" id="age" class="input-field" placeholder="ตัวอย่าง: 20" min="1" max="100" oninput="validateWelcomeForm()">
+            </div>
+
+            <div class="warning-box">
+                <span>⚠️</span>
+                <span><b>ข้อควรทราบก่อนเริ่มทดสอบ:</b><br>ชุดคำถามได้รับการปรับปรุงเป็นระดับปานกลางและมีโจทย์หลอกเชิงตรรกะ โปรดอ่านคำถามอย่างรอบคอบก่อนตัดสินใจตอบครับ!</span>
+            </div>
+
+            <button class="btn-block btn-confirm" id="startBtn" onclick="startQuiz()" disabled>ยืนยันข้อมูลและเริ่มเล่น ➔</button>
+        </div>
+
+        <div id="quiz-view" class="quiz-view">
+            <div class="progress-container">
+                <div class="progress-bar"><div class="progress-fill" id="progress"></div></div>
+                <div class="progress-text" id="q-count">ข้อที่ 1/20</div>
+            </div>
+            <div class="question-box">
+                <h2 class="question-text" id="q-text">กำลังจัดเตรียมชุดคำถาม...</h2>
+            </div>
+            <div class="options-grid" id="options-box"></div>
+            <button class="btn-block btn-confirm" id="actionBtn" disabled>ยืนยันคำตอบ ➔</button>
+        </div>
+
+        <div id="result-view" class="result-view">
+            <h2 style="font-size: 2rem; color: var(--text-dark);" id="result-user-title">🎉 ทดสอบเสร็จสิ้น 🎉</h2>
+            <div class="score-huge" id="final-score">0 / 20</div>
+            <div class="badge-iq" id="iq-title">IQ --</div>
+            <p class="desc-text" id="feedback"></p>
+            
+            <button class="btn-block" style="background: linear-gradient(135deg, #ff6b81, #ff4757); color:white; box-shadow: 0 5px 15px rgba(255,107,129,0.3);" onclick="location.reload()">ทดสอบอีกครั้ง 🔄</button>
+            
+            <div class="review-section" id="review-box">
+                <h3 style="margin-bottom: 10px; color: var(--text-dark); font-size: 1.1rem; border-bottom: 2px solid #e2e8f0; padding-bottom: 8px;">📊 สรุปคำตอบของคุณทั้งหมด:</h3>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        let audioCtx = null;
+        let soundEnabled = true;
+        let musicEnabled = false;
+        let musicInterval = null;
+        let currentNoteIndex = 0;
+
+        const lofiMelody = [
+            261.63, 329.63, 392.00, 523.25, 392.00, 329.63,
+            293.66, 349.23, 440.00, 587.33, 440.00, 349.23,
+            329.63, 392.00, 493.88, 659.25, 493.88, 392.00,
+            349.23, 440.00, 523.25, 698.46, 523.25, 440.00
+        ];
+
+        // ฟังก์ชันเล่นเสียงที่ได้รับการปรับปรุงความดังเริ่มต้น (Volume default ปรับจาก 0.1 เป็น 0.35)
+        function playTone(freq, type, duration, volume = 0.35) {
+            if (!audioCtx) audioCtx = new AudioCtx();
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+            osc.type = type;
+            osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+            gain.gain.setValueAtTime(volume, audioCtx.currentTime);
+            gain.gain.exponentialRampToValueAtTime(0.00001, audioCtx.currentTime + duration);
+            osc.connect(gain);
+            gain.connect(audioCtx.destination);
+            osc.start();
+            osc.stop(audioCtx.currentTime + duration);
+        }
+
+        // ฟังก์ชันเล่นดนตรีพื้นหลัง (ปรับระดับเสียงเบสิกเพิ่มขึ้นจาก 0.04 เป็น 0.15 เพื่อให้ดังฟังสบายกำลังดี)
+        function startBackgroundMusic() {
+            if (musicInterval) clearInterval(musicInterval);
+            musicInterval = setInterval(() => {
+                if (!musicEnabled) return;
+                let note = lofiMelody[currentNoteIndex];
+                playTone(note, 'triangle', 0.8, 0.15); 
+                currentNoteIndex = (currentNoteIndex + 1) % lofiMelody.length;
+            }, 500);
+        }
+
+        document.getElementById('soundBtn').onclick = function() {
+            soundEnabled = !soundEnabled;
+            this.innerText = soundEnabled ? "🔊 เสียงกด: เปิด" : "🔇 เสียงกด: ปิด";
+        };
+
+        document.getElementById('musicBtn').onclick = function() {
+            if (!audioCtx) audioCtx = new AudioCtx();
+            if (audioCtx.state === 'suspended') audioCtx.resume();
+            
+            musicEnabled = !musicEnabled;
+            this.innerText = musicEnabled ? "🎵 เปิดเพลง: เปิด" : "🎵 เปิดเพลง: ปิด";
+            if (musicEnabled) {
+                startBackgroundMusic();
+            } else {
+                if (musicInterval) clearInterval(musicInterval);
+            }
+        };
+
+        function validateWelcomeForm() {
+            const nickname = document.getElementById('nickname').value.trim();
+            const age = document.getElementById('age').value.trim();
+            const startBtn = document.getElementById('startBtn');
+            
+            if (nickname !== "" && age !== "" && parseInt(age) > 0) {
+                startBtn.disabled = false;
+            } else {
+                startBtn.disabled = true;
+            }
+        }
+
+        function startQuiz() {
+            if(soundEnabled) playTone(523.25, 'sine', 0.15);
+            document.getElementById('welcome-view').style.display = 'none';
+            document.getElementById('quiz-view').style.display = 'block';
+            renderQuestion();
+        }
+
+        // --- ชุดคำถามระดับปานกลาง (Medium) พร้อมโจทย์หลอก (Trick Questions) ---
+        const questions = [
+            { q: "1. ตัวเลขใดควรเติมในช่องว่างถัดไป?\n2, 3, 5, 8, 13, 21, ( ... )", a: ["31", "34", "36", "42"], c: 1 },
+            { q: "2. ตัวเลขใดควรเติมในช่องว่างเพื่อให้ลำดับถูกต้อง?\n2, 6, 12, 20, 30, ( ... )", a: ["38", "40", "42", "46"], c: 2 },
+            { q: "3. ตัวเลขถัดไปของอนุกรมชุดนี้คืออะไร?\n3, 5, 9, 17, 33, ( ... )", a: ["65", "66", "49", "54"], c: 0 },
+            { q: "4. ตัวเลขใดควรอยู่ในวงเล็บตามตรรกะอนุกรม?\n1, 4, 9, 16, 25, ( ... )", a: ["34", "35", "36", "49"], c: 2 },
+            { q: "5. จงหาตัวเลขถัดไปของลำดับที่มีความสัมพันธ์แบบผสมซ้อนนี้:\n10, 5, 12, 10, 14, 15, 16, ( ... )", a: ["18", "20", "17", "22"], c: 1 },
+            { q: "6. ตัวเลขในเครื่องหมายคำถามควรเป็นตัวเลขใด?\n1, 2, 6, 24, 120, ( ... )", a: ["240", "480", "600", "720"], c: 3 },
+            { q: "7. ตัวเลขถัดไปของลำดับการลดลงแบบยกกำลังนี้คือข้อใด?\n81, 64, 49, 36, 25, ( ... )", a: ["14", "16", "18", "20"], c: 1 },
+            { q: "8. ตัวเลขใดคือคำตอบที่ถูกต้องของอนุกรมชุดนี้?\n2, 3, 7, 16, 32, ( ... )", a: ["48", "52", "57", "64"], c: 2 },
+            { q: "9. ตัวเลขในช่องว่างควรเป็นข้อใด?\n0, 2, 6, 12, 20, 30, ( ... )", a: ["40", "42", "44", "48"], c: 1 },
+            { q: "10. [โจทย์หลอก] มีส้มอยู่ 3 ผลในตะกร้า หากคุณหยิบออกไป 2 ผล จากตะกร้าใบนั้น ตอนนี้คุณจะมีส้มอยู่กี่ผล?", a: ["1 ผล", "2 ผล", "3 ผล", "ไม่มีส้มเลย"], c: 1 },
+            { q: "11. [โจทย์หลอก] ถ้าหมอให้ยาคุณมา 3 เม็ด และสั่งให้คุณทานยาทุกๆ ครึ่งชั่วโมง คุณจะต้องใช้เวลากี่นาทีจึงจะทานยาหมด?", a: ["30 นาที", "60 นาที", "90 นาที", "120 นาที"], c: 1 },
+            { q: "12. [โจทย์หลอก] บางเดือนมี 31 วัน บางเดือนมี 30 วัน ถามว่ามีกี่เดือนที่มี 28 วัน?", a: ["1 เดือน", "2 เดือน", "4 เดือน", "12 เดือน"], c: 3 },
+            { q: "13. [โจทย์หลอก] สนามหญ้าแห่งหนึ่ง มีรถไฟไฟฟ้าสีน้ำเงินกำลังวิ่งมุ่งหน้าไปทางทิศเหนือด้วยความเร็วสูง ลมพัดแรงไปทางทิศตะวันออกเฉียงใต้ ควันของรถไฟขบวนนี้จะลอยไปทางทิศใด?", a: ["ทิศตะวันออกเฉียงใต้", "ทิศใต้", "ทิศเหนือ", "ไม่มีควันลอยไป"], c: 3 },
+            { q: "14. มีลูกบาศก์ไม้ขนาด 3x3x3 ซม. หากทาสีแดงรอบด้านนอกของลูกบาศก์นี้ทั้งหมด แล้วตัดแบ่งเป็นลูกบาศก์ย่อยขนาด 1x1x1 ซม. จะมีลูกบาศก์ย่อยที่ไม่โดนทาสีแดงเลยกี่ลูก?", a: ["0 ลูก", "1 ลูก", "4 ลูก", "8 ลูก"], c: 1 },
+            { q: "15. คลี่กล่องลูกบาศก์ออกมาเป็นแผ่นเรียบรูปกากบาท มีสี่เหลี่ยมเรียงต่อกันแนวตั้ง 4 รูป และมีปีกซ้ายขวาอย่างละ 1 รูป หากนำมาประกอบกลับเป็นกล่อง หน้าที่อยู่ตรงข้ามกับด้านบนสุดคือหน้าใด?", a: ["หน้าที่อยู่ติดกันด้านซ้าย", "หน้าที่อยู่ถัดลงไปสองช่องในแนวตั้ง", "หน้าที่อยู่ปีกขวา", "หน้าที่อยู่ติดกันด้านล่าง"], c: 1 },
+            { q: "16. เมื่อมองกระจกเงา นาฬิกาแบบเข็มในกระจกสะท้อนภาพเป็นเวลา 09:00 น. พอดี ถามว่าเวลาจริงบนหน้าปัดนาฬิกาเรือนนั้นคือเวลาใด?", a: ["03:00 น.", "06:00 น.", "09:00 น.", "12:00 น."], c: 0 },
+            { q: "17. รูปวงกลม 3 วงมีขนาดรัศมีเท่ากัน วางตัดกันในลักษณะที่จุดศูนย์กลางของแต่ละวงอยู่บนเส้นรอบวงของอีกสองวงพอดี พื้นที่ส่วนที่ทับซ้อนกันทั้งหมดจะมีลักษณะสมมาตรแบบใด?", a: ["สมมาตรสองแกน", "สมมาตรสามแกน", "สมมาตรสี่แกน", "ไม่สมมาตรเลย"], c: 1 },
+            { q: "18. [โจทย์หลอก] ช่างก่อสร้าง 5 คน ใช้เวลาสร้างกำแพงเสร็จในเวลา 5 ชั่วโมง หากใช้ช่างก่อสร้าง 10 คน ทำงานด้วยความเร็วเท่ากัน จะสร้างกำแพงเดิมนั้นเสร็จในเวลากี่ชั่วโมง?", a: ["2.5 ชั่วโมง", "5 ชั่วโมง", "10 ชั่วโมง", "สร้างเสร็จไปแล้ว ไม่ต้องสร้างซ้ำ"], c: 3 },
+            { q: "19. ถ้านำรูปหกเหลี่ยมด้านเท่ามุมเท่า มาลากเส้นทแยงมุมผ่านจุดศูนย์กลางตัดกันจนสุดทุกเส้น จะได้รูปสามเหลี่ยมย่อยด้านเท่าจำนวนทั้งหมดกี่รูปข้างใน?", a: ["4 รูป", "6 รูป", "8 รูป", "12 รูป"], c: 1 },
+            { q: "20. เติมคำในความสัมพันธ์: 'วงกลม' คู่กับ 'ทรงกลม' แล้ว 'รูปสี่เหลี่ยมจัตุรัส' จะคู่กับรูปทรงในข้อใดตามมิติสัมพันธ์?", a: ["พีระมิดฐานสี่เหลี่ยม", "ปริซึมสี่เหลี่ยมผืนผ้า", "ลูกบาศก์", "ทรงกระบอก"], c: 2 }
+        ];
+
+        let currentIdx = 0;
+        let totalScore = 0;
+        let selectedIdx = null;
+        let userAnswers = [];
+
+        const qCountEl = document.getElementById('q-count');
+        const qTextEl = document.getElementById('q-text');
+        const optionsBox = document.getElementById('options-box');
+        const actionBtn = document.getElementById('actionBtn');
+        const progressFill = document.getElementById('progress');
+
+        const emojis = ['🌈', '✨', '🦊', '🐱', '🐣', '⭐', '🍓', '🧸', '🍭', '🌸', '🍩', '🎈'];
+        function initEmojiBg() {
+            const container = document.getElementById('emojiBg');
+            for(let i=0; i<25; i++) {
+                let node = document.createElement('div');
+                node.className = 'emoji-item';
+                node.innerText = emojis[Math.floor(Math.random() * emojis.length)];
+                node.style.left = Math.random() * 100 + 'vw';
+                node.style.animationDelay = Math.random() * 12 + 's';
+                node.style.fontSize = (Math.random() * 18 + 22) + 'px';
+                container.appendChild(node);
+            }
+        }
+
+        function renderQuestion() {
+            selectedIdx = null;
+            actionBtn.disabled = true;
+            actionBtn.innerText = "ยืนยันคำตอบ ➔";
+
+            let item = questions[currentIdx];
+            qCountEl.innerText = `ข้อที่ ${currentIdx + 1} / ${questions.length}`;
+            qTextEl.innerText = item.q;
+            progressFill.style.width = ((currentIdx + 1) / questions.length) * 100 + '%';
+
+            optionsBox.innerHTML = '';
+            item.a.forEach((ans, index) => {
+                let card = document.createElement('div');
+                card.className = 'option-card';
+                card.innerText = `${String.fromCharCode(65 + index)}. ${ans}`;
+                card.onclick = () => {
+                    if(soundEnabled) playTone(523.25, 'sine', 0.1); 
+                    document.querySelectorAll('.option-card').forEach(c => c.classList.remove('selected'));
+                    card.classList.add('selected');
+                    selectedIdx = index;
+                    actionBtn.disabled = false;
+                };
+                optionsBox.appendChild(card);
+            });
+            
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        actionBtn.onclick = function() {
+            if (selectedIdx === null) return;
+            if(soundEnabled) playTone(329.63, 'triangle', 0.15); 
+
+            userAnswers.push({ qIdx: currentIdx, chosen: selectedIdx });
+            if (selectedIdx === questions[currentIdx].c) {
+                totalScore++;
+            }
+
+            currentIdx++;
+            if (currentIdx < questions.length) {
+                renderQuestion();
+            } else {
+                displayReport();
+            }
+        };
+
+        function displayReport() {
+            document.getElementById('quiz-view').style.display = 'none';
+            document.getElementById('result-view').style.display = 'block';
+            
+            if(soundEnabled) {
+                playTone(523.25, 'sine', 0.1);
+                setTimeout(() => playTone(659.25, 'sine', 0.1), 100);
+                setTimeout(() => playTone(783.99, 'sine', 0.3), 200);
+            }
+
+            const userName = document.getElementById('nickname').value.trim();
+            const userAge = document.getElementById('age').value.trim();
+            document.getElementById('result-user-title').innerText = `🎉 คุณ ${userName} (อายุ ${userAge} ปี) 🎉`;
+
+            document.getElementById('final-score').innerText = `${totalScore} / ${questions.length}`;
+            
+            let calculatedIq = 60 + (totalScore * 4.5);
+            calculatedIq = Math.round(calculatedIq);
+
+            let label = "";
+            let text = "";
+
+            if (calculatedIq >= 130) {
+                label = `IQ 130 ขึ้นไป = ระดับอัจฉริยะหรือพรสวรรค์ (คุณได้: ${calculatedIq})`;
+                text = "ยอดเยี่ยมที่สุด! คุณมีไหวพริบปฏิภาณที่เฉียบคมมาก ไม่โดนโจทย์หลอกและวิเคราะห์อนุกรมที่ซับซ้อนได้อย่างสมบูรณ์แบบเลยค่ะ";
+            } else if (calculatedIq >= 120 && calculatedIq <= 129) {
+                label = `IQ 120–129 = ฉลาดมาก (คุณได้: ${calculatedIq})`;
+                text = "การคิดวิเคราะห์เชิงตรรกะและมิติสัมพันธ์ของคุณอยู่ในเกณฑ์ดีเยี่ยม สามารถจับจุดคำถามกวนๆ และอนุกรมซ้อนได้อย่างคล่องแคล่วครับ";
+            } else if (calculatedIq >= 110 && calculatedIq <= 119) {
+                label = `IQ 110–119 = ฉลาดกว่าค่าเฉลี่ย (คุณได้: ${calculatedIq})`;
+                text = "เก่งมากเลยค่ะ! สามารถไขอนุกรมระดับปานกลางและมองข้ามสิ่งลวงตาในโจทย์หลอกได้เป็นส่วนใหญ่ มีทักษะการเชื่อมโยงที่ดีมาก";
+            } else if (calculatedIq >= 90 && calculatedIq <= 109) {
+                label = `IQ 90–109 = ค่าเฉลี่ยปกติ (คุณได้: ${calculatedIq})`;
+                text = "คุณทำได้ดีตามเกณฑ์มาตรฐานทั่วไป สำหรับข้อสอบระดับปานกลางที่มีการหลอกล่อด้วยตรรกะ ถือว่ามีสมาธิและไหวพริบที่ดีครับ";
+            } else if (calculatedIq >= 70 && calculatedIq <= 89) {
+                label = `IQ 70–89 = ต่ำกว่าค่าเฉลี่ย (คุณได้: ${calculatedIq})`;
+                text = "เป็นคะแนนที่ใช้ได้ครับ แต่อาจจะเผลอสะดุดกับโจทย์ตรรกะกวนๆ หรืออนุกรมที่ซับซ้อนไปบ้าง ลองฝึกคิดนอกกรอบบ่อยๆ จะเก่งขึ้นแน่นอน";
+            } else {
+                label = `IQ ต่ำกว่า 70 = ต่ำกว่าค่าเฉลี่ยมาก (คุณได้: ${calculatedIq})`;
+                text = "ไม่ต้องคิดมากกับผลคะแนนนะ! โจทย์รอบนี้มีจุดหลอกเยอะมากและเอาไว้เล่นขำๆ เพื่อความสนุกสนาน ความพยายามของคุณน่ารักและยอดเยี่ยมที่สุดแล้วค่ะ 🥰";
+            }
+
+            document.getElementById('iq-title').innerText = label;
+            document.getElementById('feedback').innerText = text;
+
+            let rBox = document.getElementById('review-box');
+            userAnswers.forEach(item => {
+                let qData = questions[item.qIdx];
+                let isCorrect = item.chosen === qData.c;
+                let log = document.createElement('div');
+                log.className = 'review-item';
+                log.innerHTML = `📌 <b>ข้อที่ ${item.qIdx+1}</b>: ${isCorrect ? '<span style="color:#1dd1a1;font-weight:bold;">✅ ถูกต้อง</span>' : '<span style="color:#ff4757;font-weight:bold;">❌ ผิด</span>'} (คุณตอบ: ${String.fromCharCode(65 + item.chosen)} | เฉลยที่ถูก: ${String.fromCharCode(65 + qData.c)})`;
+                rBox.appendChild(log);
+            });
+            
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        initEmojiBg();
+    </script>
+</body>
+</html>
